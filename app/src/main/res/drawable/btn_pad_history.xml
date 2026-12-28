@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector android:height="50.0dip" android:width="50.0dip" android:viewportWidth="50.0" android:viewportHeight="50.0"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 后框（右上）描边圆角矩形 -->
+    <path android:strokeColor="@color/cal_operate_color" android:strokeWidth="2.6" android:fillColor="#00000000"
+      android:pathData="M28.5,10 H38.5 Q41,10 41,12.5 V27.5 Q41,30 38.5,30 H28.5 Q26,30 26,27.5 V12.5 Q26,10 28.5,10 Z" />
+    <!-- 前框（左下）描边圆角矩形 -->
+    <path android:strokeColor="@color/cal_operate_color" android:strokeWidth="2.6" android:fillColor="#00000000"
+      android:pathData="M13.5,20 H23.5 Q26,20 26,22.5 V37.5 Q26,40 23.5,40 H13.5 Q11,40 11,37.5 V22.5 Q11,20 13.5,20 Z" />
+    <!-- 左上弯箭头（弧线 + 箭头） -->
+    <path android:strokeColor="@color/cal_operate_color" android:strokeWidth="2.6" android:fillColor="#00000000"
+      android:pathData="M14,31 C11,25 13,17 19,14" />
+    <path android:fillColor="@color/cal_operate_color"
+      android:pathData="M21.5,11.5 L15.5,16.5 L22,18.2 Z" />
+    <!-- 右下弯箭头（弧线 + 箭头） -->
+    <path android:strokeColor="@color/cal_operate_color" android:strokeWidth="2.6" android:fillColor="#00000000"
+      android:pathData="M36,19 C39,25 37,33 31,36" />
+    <path android:fillColor="@color/cal_operate_color"
+      android:pathData="M29.5,39.5 L26.5,33.5 L33,32.2 Z" />
+</vector>

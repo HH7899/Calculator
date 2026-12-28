@@ -1,0 +1,29 @@
+# ---- Android / Gradle 构建产物 ----
+build/
+app/build/
+.gradle/
+.kotlin/
+.cxx/
+captures/
+
+# ---- 本机环境（含本机 SDK 绝对路径，换机重配）----
+local.properties
+
+# ---- 签名证书与口令：按要求随仓库公开（app/keystore/calculator.jks、keystore.properties）----
+# 若以后改用私有证书，可在此重新忽略 *.jks / *.keystore / keystore.properties。
+
+# ---- IDE ----
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+
+# ---- 历史调试包、日志与临时探测文件（不进版本库）----
+dist/
+*.log
+build_probe.sh
+
+# ---- 系统文件 ----
+.DS_Store
+Thumbs.db
