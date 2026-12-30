@@ -40,7 +40,7 @@ fun PageScaffold(
             .fillMaxSize()
             .background(bg)
     ) {
-        // 顶栏
+        // 顶栏（返回钮已全局移除，仅标题 + 右侧操作区）
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -48,24 +48,6 @@ fun PageScaffold(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (showBack) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFFE9E9E9))
-                        .clickable { nav.popBackStack() },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "返回",
-                        tint = fg,
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
-                Spacer(Modifier.width(10.dp))
-            }
             if (showTitle) {
                 Text(title, color = fg, style = MaterialTheme.typography.titleLarge)
             }

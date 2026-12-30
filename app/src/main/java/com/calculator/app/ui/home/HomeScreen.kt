@@ -1,6 +1,5 @@
 package com.calculator.app.ui.home
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -14,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -31,6 +29,7 @@ import com.calculator.app.data.remote.BuiltInApiDefaults
 import com.calculator.app.data.remote.builtInCategories
 import com.calculator.app.ui.components.FeedPager
 import com.calculator.app.ui.components.FeedStateHolder
+import com.calculator.app.ui.common.AppToast
 import com.calculator.app.ui.navigation.Routes
 import com.calculator.app.ui.theme.*
 import kotlinx.coroutines.launch
@@ -58,7 +57,6 @@ fun HomeScreen(nav: NavHostController) {
     var sourceUrl by remember { mutableStateOf<String?>(FeedStateHolder.sourceUrl) }
     var sourceKind by remember { mutableStateOf(FeedStateHolder.sourceKind) }
     var apiGroup by remember { mutableStateOf("all") }
-    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val repository = CalculatorApplication.instance.repository
     val customConfigs by repository.apiConfigs.collectAsState(initial = emptyList())
@@ -103,7 +101,7 @@ fun HomeScreen(nav: NavHostController) {
             onDownload = { model ->
                 scope.launch {
                     val msg = CalculatorApplication.instance.downloader.download(model)
-                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                    AppToast.show(msg)
                 }
             },
             onOpenPanel = { drawerOpen = true },

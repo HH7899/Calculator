@@ -1,10 +1,6 @@
 package com.calculator.app.profile.page
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.net.Uri
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -17,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -33,6 +28,7 @@ import com.calculator.app.data.remote.BuiltInApiDefaults
 import com.calculator.app.data.remote.DEFAULT_CATEGORY
 import com.calculator.app.data.remote.builtInCategories
 import com.calculator.app.ui.common.PageScaffold
+import com.calculator.app.ui.common.AppToast
 import com.calculator.app.ui.common.SectionCard
 import com.calculator.app.ui.navigation.Routes
 import com.calculator.app.ui.theme.DarkButton
@@ -54,7 +50,6 @@ private data class ApiRow(
 @Composable
 fun ApiSettingsScreen(nav: NavHostController) {
     val repository = CalculatorApplication.instance.repository
-    val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
     val custom by repository.apiConfigs.collectAsState(initial = emptyList())
@@ -141,10 +136,10 @@ fun ApiSettingsScreen(nav: NavHostController) {
                         onCopy = {
                             if (row.mode == "source" && row.url.isNotBlank()) {
                                 clipboard.setText(AnnotatedString(row.url))
-                                Toast.makeText(context, "链接已复制", Toast.LENGTH_SHORT).show()
+                                AppToast.show("链接已复制")
                             } else {
                                 clipboard.setText(AnnotatedString(row.name))
-                                Toast.makeText(context, "名称已复制", Toast.LENGTH_SHORT).show()
+                                AppToast.show("名称已复制")
                             }
                         },
                         onSettings = {

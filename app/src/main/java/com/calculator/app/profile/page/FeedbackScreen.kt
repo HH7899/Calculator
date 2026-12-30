@@ -40,9 +40,6 @@ fun FeedbackScreen(nav: NavHostController) {
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = { nav.popBackStack() }) {
-                Text("←", color = TextPrimary, fontWeight = FontWeight.Bold)
-            }
             Text("意见反馈", color = TextPrimary, style = MaterialTheme.typography.titleLarge)
         }
 

@@ -6,7 +6,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
-import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -23,6 +22,7 @@ import com.google.zxing.MultiFormatWriter
 import com.google.zxing.common.BitMatrix
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.calculator.app.ui.common.AppInput
+import com.calculator.app.ui.common.AppToast
 import com.calculator.app.ui.common.GhostButton
 import com.calculator.app.ui.common.PageScaffold
 import com.calculator.app.ui.common.PrimaryButton
@@ -59,7 +59,7 @@ fun QrCodeScreen(nav: NavHostController) {
         val bmp = bitmap ?: return
         scope.launch {
             val ok = withContext(Dispatchers.IO) { saveQrBitmap(context, bmp) }
-            Toast.makeText(context, if (ok) "二维码已保存到相册" else "保存失败", Toast.LENGTH_SHORT).show()
+            AppToast.show(if (ok) "二维码已保存到相册" else "保存失败")
         }
     }
 

@@ -4,23 +4,16 @@ import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.media3.exoplayer.ExoPlayer
@@ -31,10 +24,13 @@ import com.calculator.app.ui.components.LifecycleAwarePlayer
 import com.calculator.app.ui.components.buildCalculatorPlayer
 import com.calculator.app.ui.components.playMedia
 
-/** 单条接口视频播放：全屏黑底，直接播放接口直链 mp4。 */
+/**
+ * 单条视频全屏播放：黑底沉浸，直接播放接口直链 mp4。
+ * 不显示返回按钮、文件名与接口入口；页面内只保留中央暂停态播放钮。
+ */
 @Composable
 fun ApiPlayerScreen(nav: NavHostController, url: String, title: String) {
-    val context = LocalContext.current.applicationContext
+    val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
     val player = remember { buildCalculatorPlayer(context, repeatMode = false) }
     var userPaused by remember { mutableStateOf(false) }
     LifecycleAwarePlayer(player) { userPaused }
@@ -79,15 +75,6 @@ fun ApiPlayerScreen(nav: NavHostController, url: String, title: String) {
                     modifier = Modifier.size(32.dp),
                 )
             }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(onClick = { nav.popBackStack() }) {
-                Text("←", color = Color.White, fontWeight = FontWeight.Bold)
-            }
-            Text(title.ifBlank { "接口视频" }, color = Color.White)
         }
     }
 }

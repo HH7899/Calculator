@@ -37,10 +37,6 @@ fun SecretEntranceScreen(nav: NavHostController) {
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = { nav.popBackStack() }, contentPadding = PaddingValues(0.dp)) {
-                Text("←", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-            }
-            Spacer(Modifier.width(8.dp))
             Text("解锁懂得都懂", color = Color.White, style = MaterialTheme.typography.titleLarge)
         }
 

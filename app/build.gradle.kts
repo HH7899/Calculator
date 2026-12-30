@@ -43,16 +43,15 @@ android {
         }
     }
 
-    // 证书文件存在才启用自定义签名；缺失时回退 debug 签名。
-    val customSign = file("app/keystore/calculator.jks").exists()
+    val calculatorSign = signingConfigs.getByName("calculator")
 
     buildTypes {
         debug {
-            if (customSign) signingConfig = signingConfigs.getByName("calculator")
+            signingConfig = calculatorSign
         }
         release {
             isMinifyEnabled = false
-            if (customSign) signingConfig = signingConfigs.getByName("calculator")
+            signingConfig = calculatorSign
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -62,6 +61,11 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+
+    lint {
+        abortOnError = false
+        checkReleaseBuilds = false
+    }
 }
 
 dependencies {

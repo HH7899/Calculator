@@ -32,6 +32,7 @@ import com.calculator.app.secret.SecretHubScreen
 import com.calculator.app.tools.page.*
 import com.calculator.app.ui.calculator.CalculatorScreen
 import com.calculator.app.ui.common.AppSettings
+import com.calculator.app.ui.common.AppToastHost
 import com.calculator.app.ui.home.HomeScreen
 import com.calculator.app.ui.wallpaper.WallpaperScreen
 import com.calculator.app.tools.ToolsScreen
@@ -61,6 +62,7 @@ object Routes {
     const val ABOUT = "about"
     const val API_SETTINGS = "api_settings"
     const val API_PLAYER = "api_player"
+    const val RECORD_FEED = "record_feed"
 }
 
 @Composable
@@ -70,15 +72,16 @@ fun AppNavigation(privacyAgreed: Boolean) {
     // 注意：privacyAgreed 当前仅由 MainActivity 读取并传入，导航层尚未据此拦截；协议页见 assets。
     val startDestination = if (AppSettings.unlocked.value) Routes.HOME else Routes.CALC
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        bottomBar = {},
-    ) { padding ->
-        NavHost(
-            navController = nav,
-            startDestination = startDestination,
-            modifier = Modifier.padding(padding),
-        ) {
+    Box(Modifier.fillMaxSize()) {
+        Scaffold(
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            bottomBar = {},
+        ) { padding ->
+            NavHost(
+                navController = nav,
+                startDestination = startDestination,
+                modifier = Modifier.padding(padding),
+            ) {
             composable(Routes.CALC) { CalculatorScreen(nav) }
             composable(Routes.HOME) { HomeScreen(nav) }
             composable(Routes.WALLPAPER) { WallpaperScreen(nav) }
@@ -114,6 +117,13 @@ fun AppNavigation(privacyAgreed: Boolean) {
                 val title = entry.arguments?.getString("title").orEmpty()
                 ApiPlayerScreen(nav, url, title)
             }
+            composable(Routes.RECORD_FEED + "?index={index}&sourceType={sourceType}") { entry ->
+                val index = entry.arguments?.getString("index")?.toIntOrNull() ?: 0
+                val sourceType = entry.arguments?.getString("sourceType").orEmpty()
+                RecordFeedHost(nav, index, sourceType)
+            }
         }
+        }
+        AppToastHost()
     }
 }

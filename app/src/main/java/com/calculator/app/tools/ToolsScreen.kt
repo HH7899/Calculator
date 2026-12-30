@@ -37,7 +37,7 @@ private data class Entry(val label: String, val icon: ImageVector, val route: St
  */
 @Composable
 fun ToolsScreen(nav: NavHostController) {
-    PageScaffold("功能", nav, showBack = true, showTitle = false) {
+    PageScaffold("功能", nav, showTitle = false) {
         val entries = listOf(
             Entry("收藏", Icons.Outlined.FavoriteBorder, Routes.FAVORITES),
             Entry("历史", Icons.Outlined.History, Routes.HISTORY),

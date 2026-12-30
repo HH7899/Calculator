@@ -38,7 +38,7 @@ fun ProfileScreen(nav: NavHostController) {
     var homeExpanded by remember { mutableStateOf(false) }
     var homeChoice by remember { mutableStateOf(AppSettings.homeChoice.value) }
 
-    PageScaffold("我的", nav, showBack = true) {
+    PageScaffold("我的", nav) {
         // 本地数据四砖
         SectionCard(title = "本地数据") {
             Row {

@@ -1,6 +1,5 @@
 package com.calculator.app.profile.page
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -9,6 +8,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.calculator.app.ui.common.PageScaffold
+import com.calculator.app.ui.common.AppToast
 import com.calculator.app.ui.common.PrimaryButton
 import com.calculator.app.ui.common.SectionCard
 import com.calculator.app.ui.theme.TextSecondary
@@ -76,7 +76,7 @@ fun CacheScreen(nav: NavHostController) {
                         context.cacheDir.listFiles()?.forEach { it.deleteRecursively() }
                     }
                     refresh()
-                    Toast.makeText(context, "缓存已清除", Toast.LENGTH_SHORT).show()
+                    AppToast.show("缓存已清除")
                 }
             }
             Spacer(Modifier.height(16.dp))

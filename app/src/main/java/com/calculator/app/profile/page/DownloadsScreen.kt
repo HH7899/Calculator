@@ -1,9 +1,8 @@
 package com.calculator.app.profile.page
 
-import android.net.Uri
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,9 +31,6 @@ fun DownloadsScreen(nav: NavHostController) {
             EmptyState(Icons.Outlined.Download, "暂无下载")
             return@PageScaffold
         }
-        Text("共 ${downloads.size} 个下载", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-        Spacer(Modifier.height(12.dp))
-
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             contentPadding = PaddingValues(bottom = 16.dp),
@@ -42,20 +38,16 @@ fun DownloadsScreen(nav: NavHostController) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            items(downloads, key = { it.id }) { item ->
-                val downloader = CalculatorApplication.instance.downloader
+            itemsIndexed(downloads, key = { _, item -> item.id.toString() }) { index, item ->
                 CoverTile(
                     cover = item.cover,
                     title = item.title,
                     status = item.status,
                     progress = item.progress,
                     onClick = {
-                        // 优先播放应用私有目录内的本地文件，缺失时回退网络地址。
-                        val local = downloader.resolveLocalVideo(item)
-                        val target = local ?: item.playUrl
+                        val target = item.playUrl
                         if (target.isNotBlank()) {
-                            val route = Routes.API_PLAYER + "?url=${Uri.encode(target)}&title=${Uri.encode(item.title)}"
-                            nav.navigate(route)
+                            nav.navigate(Routes.RECORD_FEED + "?index=$index&sourceType=download")
                         }
                     },
                 )

@@ -12,6 +12,7 @@ import com.calculator.app.CalculatorApplication
 import kotlinx.coroutines.launch
 import com.calculator.app.ui.common.EmptyState
 import com.calculator.app.ui.common.PageScaffold
+import com.calculator.app.ui.navigation.Routes
 import com.calculator.app.ui.theme.TextSecondary
 
 @Composable
@@ -35,13 +36,12 @@ fun HistoryScreen(nav: NavHostController) {
             }
         }
     }) {
-        Text("共观看 ${items.size} 个视频", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-        Spacer(Modifier.height(16.dp))
-
         if (items.isEmpty()) {
             EmptyState(Icons.Outlined.History, "暂无观看记录")
         } else {
-            CoverGrid(items, nav)
+            CoverGrid(items, nav) { index ->
+                nav.navigate(Routes.RECORD_FEED + "?index=$index&sourceType=history")
+            }
         }
     }
 }

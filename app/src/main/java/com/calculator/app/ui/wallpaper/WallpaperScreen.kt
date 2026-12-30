@@ -1,6 +1,6 @@
 package com.calculator.app.ui.wallpaper
 
-import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -39,6 +39,7 @@ import com.calculator.app.CalculatorApplication
 import com.calculator.app.data.remote.dto.WallpaperCategory
 import com.calculator.app.data.remote.dto.WallpaperCategoryTab
 import com.calculator.app.data.remote.dto.WallpaperItem
+import com.calculator.app.ui.common.AppToast
 import com.calculator.app.ui.common.EmptyState
 import com.calculator.app.ui.navigation.Routes
 import com.calculator.app.ui.theme.*
@@ -64,7 +65,6 @@ private sealed class GridEntry {
 fun WallpaperScreen(nav: NavHostController) {
     val repository = CalculatorApplication.instance.repository
     val downloader = CalculatorApplication.instance.downloader
-    val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
 
@@ -112,20 +112,20 @@ fun WallpaperScreen(nav: NavHostController) {
         scope.launch {
             runCatching { repository.toggleWallpaperFavorite(p) }
                 .onSuccess { fav ->
-                    Toast.makeText(context, if (fav) "已收藏" else "已取消收藏", Toast.LENGTH_SHORT).show()
+                    AppToast.show(if (fav) "已收藏" else "已取消收藏")
                 }
-                .onFailure { Toast.makeText(context, "操作失败", Toast.LENGTH_SHORT).show() }
+                .onFailure { AppToast.show("操作失败") }
         }
     }
     val onSave: (WallpaperItem) -> Unit = { p ->
         scope.launch {
             val msg = downloader.saveWallpaper(p)
-            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            AppToast.show(msg)
         }
     }
     val onCopyLink: (WallpaperItem) -> Unit = { p ->
         clipboard.setText(AnnotatedString(p.url))
-        Toast.makeText(context, "链接已复制", Toast.LENGTH_SHORT).show()
+        AppToast.show("链接已复制")
     }
 
     Column(Modifier.fillMaxSize().background(PageBg)) {
@@ -197,7 +197,7 @@ private fun CategoryGrid(
     onBack: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
-        TopBar(title = "壁纸", onBack = onBack)
+        TopBar(title = "壁纸", onBack = null)
         when {
             loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
@@ -302,11 +302,12 @@ private fun CategoryDetail(
     onBack: () -> Unit,
     onOpenPreview: (WallpaperItem) -> Unit,
 ) {
+    BackHandler { onBack() }
     val tabs = category.tabs.ifEmpty {
         listOf(WallpaperCategoryTab(category.id, "全部", "all", ""))
     }
     Column(Modifier.fillMaxSize()) {
-        TopBar(title = category.name, onBack = onBack)
+        TopBar(title = category.name, onBack = null)
         // 子标签横滑行。
         Row(
             Modifier
@@ -382,9 +383,10 @@ private fun SectionScreen(
     onOpenPreview: (WallpaperItem) -> Unit,
     onClearHistory: () -> Unit,
 ) {
+    BackHandler { onBack() }
     val title = if (section == WallpaperSection.FAVORITES) "收藏" else "历史"
     Column(Modifier.fillMaxSize()) {
-        TopBar(title = title, onBack = onBack, actions = {
+        TopBar(title = title, onBack = null, actions = {
             if (section == WallpaperSection.HISTORY && items.isNotEmpty()) {
                 TextButton(onClick = onClearHistory) {
                     Text("清空", color = BannerRed, fontSize = 13.sp)
@@ -472,6 +474,7 @@ private fun WallpaperPreview(
     onSave: () -> Unit,
     onCopyLink: () -> Unit,
 ) {
+    BackHandler { onClose() }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         AsyncImage(
             model = item.url.ifBlank { item.thumb },
@@ -479,25 +482,6 @@ private fun WallpaperPreview(
             contentScale = ContentScale.Fit,
             modifier = Modifier.fillMaxSize(),
         )
-
-        Box(
-            Modifier
-                .align(Alignment.TopStart)
-                .statusBarsPadding()
-                .padding(16.dp)
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(Color.Black.copy(alpha = 0.35f))
-                .clickable(onClick = onClose),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "返回",
-                tint = Color.White,
-                modifier = Modifier.size(22.dp),
-            )
-        }
 
         Column(
             Modifier

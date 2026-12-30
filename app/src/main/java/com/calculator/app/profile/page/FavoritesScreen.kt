@@ -1,12 +1,12 @@
 package com.calculator.app.profile.page
 
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FavoriteBorder
@@ -22,9 +22,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
-import java.io.File
 import kotlinx.coroutines.launch
 import com.calculator.app.CalculatorApplication
+import com.calculator.app.data.remote.dto.NetworkVideoModel
 import com.calculator.app.ui.common.EmptyState
 import com.calculator.app.ui.common.PageScaffold
 import com.calculator.app.ui.navigation.Routes
@@ -39,6 +39,13 @@ data class CoverItem(
     val isWallpaper: Boolean = false,
 )
 
+/** 记录项 → 播放模型（点赞归属用 api 收藏）。 */
+private fun CoverItem.toModel() = NetworkVideoModel(
+    videoId = id,
+    url = url,
+    thumbnailUrl = cover,
+)
+
 @Composable
 fun FavoritesScreen(nav: NavHostController) {
     val repository = CalculatorApplication.instance.repository
@@ -50,6 +57,8 @@ fun FavoritesScreen(nav: NavHostController) {
     LaunchedEffect(Unit) { scope.launch { repository.backfillEmptyCovers() } }
 
     // 合并分类视频、接口视频收藏为单一扁平列表（壁纸收藏归壁纸模块内部）。
+    // 前半为分类收藏（fav），后半为接口收藏（apiFav），分组下标在跳转时区分。
+    val categoryCount = categoryFav.size
     val items: List<CoverItem> = categoryFav.map { CoverItem(it.categoryId, it.cover, it.playUrl, it.title) } +
         apiFav.map { CoverItem(it.videoId, it.cover, it.playUrl, it.title) }
 
@@ -60,19 +69,25 @@ fun FavoritesScreen(nav: NavHostController) {
             }
         }
     }) {
-        Text("本地存储收藏记录 · 共 ${items.size} 个", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-        Spacer(Modifier.height(16.dp))
-
         if (items.isEmpty()) {
             EmptyState(Icons.Outlined.FavoriteBorder, "还没有收藏", "去首页观看视频，点击收藏按钮来收藏喜欢的视频吧")
         } else {
-            CoverGrid(items, nav)
+            CoverGrid(items, nav, categoryCount) { index ->
+                val type = if (index < categoryCount) "fav" else "apiFav"
+                val route = Routes.RECORD_FEED + "?index=$index&sourceType=$type"
+                nav.navigate(route)
+            }
         }
     }
 }
 
 @Composable
-fun CoverGrid(items: List<CoverItem>, nav: NavHostController) {
+fun CoverGrid(
+    items: List<CoverItem>,
+    nav: NavHostController,
+    categoryCount: Int = 0,
+    onOpen: (Int) -> Unit,
+) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         contentPadding = PaddingValues(bottom = 16.dp),
@@ -80,16 +95,13 @@ fun CoverGrid(items: List<CoverItem>, nav: NavHostController) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxSize(),
     ) {
-        items(items, key = { it.id.ifBlank { it.cover } }) { item ->
+        itemsIndexed(items, key = { _, it -> it.id.ifBlank { it.cover } }) { index, item ->
             CoverTile(
                 cover = item.cover,
                 title = item.title,
                 showBadge = !item.isWallpaper,
                 onClick = {
-                    if (!item.isWallpaper && item.url.isNotBlank()) {
-                        val route = Routes.API_PLAYER + "?url=${Uri.encode(item.url)}&title=${Uri.encode(item.title)}"
-                        nav.navigate(route)
-                    }
+                    if (!item.isWallpaper && item.url.isNotBlank()) onOpen(index)
                 },
             )
         }
@@ -119,7 +131,7 @@ fun CoverTile(
         // 网络/ data URI 保留字符串。
         val coverModel: Any? = when {
             cover.isBlank() -> null
-            cover.startsWith("/") -> { val f = File(cover); if (f.isFile) f else cover }
+            cover.startsWith("/") -> cover
             else -> cover
         }
         if (coverModel != null) {

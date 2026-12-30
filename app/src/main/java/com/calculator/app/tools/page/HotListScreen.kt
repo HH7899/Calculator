@@ -1,6 +1,5 @@
 package com.calculator.app.tools.page
 
-import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -9,7 +8,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -18,12 +16,12 @@ import androidx.navigation.NavHostController
 import com.calculator.app.CalculatorApplication
 import com.calculator.app.data.remote.dto.HotListSource
 import com.calculator.app.ui.common.PageScaffold
+import com.calculator.app.ui.common.AppToast
 import com.calculator.app.ui.theme.TextSecondary
 
 @Composable
 fun HotListScreen(nav: NavHostController) {
     val repository = CalculatorApplication.instance.repository
-    val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     var sources by remember { mutableStateOf<List<HotListSource>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
@@ -76,7 +74,7 @@ fun HotListScreen(nav: NavHostController) {
                         Modifier.fillMaxWidth()
                             .clickable {
                                 clipboard.setText(AnnotatedString(item.url))
-                                Toast.makeText(context, "链接已复制", Toast.LENGTH_SHORT).show()
+                                AppToast.show("链接已复制")
                             }
                             .padding(vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,

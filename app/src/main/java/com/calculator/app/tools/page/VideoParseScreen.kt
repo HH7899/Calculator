@@ -1,6 +1,5 @@
 package com.calculator.app.tools.page
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -11,7 +10,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
@@ -19,6 +17,7 @@ import coil.compose.AsyncImage
 import com.calculator.app.CalculatorApplication
 import com.calculator.app.data.remote.dto.ParseData
 import com.calculator.app.ui.common.AppInput
+import com.calculator.app.ui.common.AppToast
 import com.calculator.app.ui.common.GhostButton
 import com.calculator.app.ui.common.PageScaffold
 import com.calculator.app.ui.common.PrimaryButton
@@ -29,7 +28,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun VideoParseScreen(nav: NavHostController, gallery: Boolean) {
     val repository = CalculatorApplication.instance.repository
-    val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
     var url by remember { mutableStateOf("") }
@@ -97,21 +95,21 @@ fun VideoParseScreen(nav: NavHostController, gallery: Boolean) {
                 if (data.playUrl.isNotBlank()) {
                     ParseLinkRow("视频地址", data.playUrl) {
                         clipboard.setText(AnnotatedString(data.playUrl))
-                        Toast.makeText(context, "地址已复制", Toast.LENGTH_SHORT).show()
+                        AppToast.show("地址已复制")
                     }
                 }
                 // 多清晰度
                 data.qualities.forEach { q ->
                     ParseLinkRow(q.label.ifBlank { "清晰度" }, q.url) {
                         clipboard.setText(AnnotatedString(q.url))
-                        Toast.makeText(context, "地址已复制", Toast.LENGTH_SHORT).show()
+                        AppToast.show("地址已复制")
                     }
                 }
                 // 图集/图文条目
                 data.items.forEach { item ->
                     ParseLinkRow(item.title.ifBlank { "条目" }, item.url) {
                         clipboard.setText(AnnotatedString(item.url))
-                        Toast.makeText(context, "链接已复制", Toast.LENGTH_SHORT).show()
+                        AppToast.show("链接已复制")
                     }
                 }
             }
